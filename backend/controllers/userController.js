@@ -29,7 +29,10 @@ const loginUser = async(req,res) => {
 
 
 const createToken = (id) => {
-    return jwt.sign({id},process.env.JWT_SECRET)
+     console.log("SIGN SECRET:", process.env.JWT_SECRET); // ← тут смотришь какой секрет реально берётся
+    const token = jwt.sign({ id }, process.env.JWT_SECRET);
+    console.log("TOKEN CREATED:", token); // ← вот этот токен должен совпадать с тем, что ты потом используешь
+    return token;
 }
 
 //reg yser

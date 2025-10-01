@@ -55,12 +55,12 @@ const Cart = () => {
             <hr />
             <div className="cart-total-detail">
               <p>Delivery</p>
-              <p>{getTotalCartAmount()===0?0:2}₸</p>
+              <p>{getTotalCartAmount()===0?0:1700}₸</p>
             </div>
             <hr />
             <div className="cart-total-detail">
               <b>Total</b>
-              <b>{getTotalCartAmount()===0?0:getTotalCartAmount()+2}₸</b>
+              <b>{getTotalCartAmount()===0?0:getTotalCartAmount()+1700}₸</b>
             </div>
            
           </div>

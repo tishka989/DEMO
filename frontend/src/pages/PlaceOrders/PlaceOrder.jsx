@@ -1,6 +1,8 @@
 import React, { useContext, useState } from 'react'
 import './PlaceOrder.css'
 import { StoreContext } from '../../context/StoreContext'
+import axios from "axios";
+
 
 const PlaceOrder = () => {
 
@@ -24,32 +26,42 @@ const PlaceOrder = () => {
     setData(data=>({...data,[name]:value}))
   }
 
-  const placeOrder = async(event) => {
-    event.preventDefault();
-    let orderItems = [];
-    food_list.map((item)=>{
-      if (cartItems[item._id]) {
-        let itemInfo = item;
-        itemInfo["quantity"] = cartItems[item._id];
-        orderItems.push(itemInfo)
-      }
-    })
-    let orderData = {
-      address:data,
-      item:orderItems,
-      amount:getTotalCartAmount()+2,
+  const placeOrder = async (event) => {
+  event.preventDefault();
+
+  let orderItems = [];
+  food_list.forEach((item) => {
+    if (cartItems[item._id]) {
+      let itemInfo = { ...item, quantity: cartItems[item._id] };
+      orderItems.push(itemInfo);
     }
-    let response = await axios.post(url+"/api/order/place",orderData,{headers})
+  });
+
+  let orderData = {
+    address: data,
+    items: orderItems, // ✅ тут "items", не "item"
+    amount: getTotalCartAmount() + 1700,
+  };
+
+  try {
+    let response = await axios.post(
+      url + "/api/order/place",
+      orderData,
+      { headers: { token } }
+    );
+
     if (response.data.success) {
-      const{session_url} = response.data;
-      window.location.replace(session_url)
+      const { session_url } = response.data;
+      window.location.href = session_url; // ✅ лучше так чем replace
+    } else {
+      alert("Ошибка при создании заказа: " + response.data.message);
     }
+  } catch (err) {
+    console.error("Ошибка при оформлении заказа:", err);
+    alert("Ошибка при оплате");
   }
+};
 
-
-  // useEffect(()=>{
-  //   console.log(data)
-  // },[data])
 
   return (
     <form onSubmit={placeOrder} className='place-order'>
@@ -84,12 +96,12 @@ const PlaceOrder = () => {
             <hr />
             <div className="cart-total-detail">
               <p>Delivery</p>
-              <p>{2}₸</p>
+              <p>{1700}₸</p>
             </div>
             <hr />
             <div className="cart-total-detail">
               <b>Total</b>
-              <b>{getTotalCartAmount()+2}₸</b>
+              <b>{getTotalCartAmount()+1700}₸</b>
             </div>
            
           </div>
