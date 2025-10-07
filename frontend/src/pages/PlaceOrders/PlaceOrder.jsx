@@ -1,7 +1,8 @@
-import React, { useContext, useState } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
 import './PlaceOrder.css'
 import { StoreContext } from '../../context/StoreContext'
 import axios from "axios";
+import { useNavigate } from 'react-router';
 
 
 const PlaceOrder = () => {
@@ -52,7 +53,7 @@ const PlaceOrder = () => {
 
     if (response.data.success) {
       const { session_url } = response.data;
-      window.location.href = session_url; // ✅ лучше так чем replace
+      window.location.href = session_url; 
     } else {
       alert("Ошибка при создании заказа: " + response.data.message);
     }
@@ -61,6 +62,20 @@ const PlaceOrder = () => {
     alert("Ошибка при оплате");
   }
 };
+
+  
+  const navigate = useNavigate();
+
+
+  useEffect(()=>{
+    if (!token) {
+        navigate('/cart')    
+    }
+    else if(getTotalCartAmount()===0)
+    {
+      navigate('/cart')
+    }
+  },[token])
 
 
   return (
